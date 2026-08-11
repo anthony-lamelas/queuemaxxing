@@ -1,0 +1,27 @@
+{
+  "name": "queuemaxxing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A frankenstein queue: FIFO/LIFO x priority x delay, on a self-managed write-ahead log. No database, no broker.",
+  "main": "dist/src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "start": "node dist/src/server.js",
+    "dev": "tsx watch src/server.ts",
+    "test": "tsx --test tests/heap.test.ts tests/wal.test.ts tests/ordering.test.ts tests/delay.test.ts tests/concurrency.test.ts tests/durability.test.ts tests/dlq.test.ts tests/replay.test.ts",
+    "bench": "tsx scripts/bench.ts",
+    "prove-durability": "tsx scripts/prove-durability.ts"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.14.9",
+    "tsx": "^4.16.2",
+    "typescript": "^5.5.3"
+  }
+}

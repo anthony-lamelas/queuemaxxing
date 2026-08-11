@@ -1,0 +1,16 @@
+services:
+  queuemaxxing:
+    build: .
+    ports:
+      - "4000:4000"
+    volumes:
+      # A named volume, so `docker compose restart` (or a crash) keeps the
+      # queue's data — the same durability property the tests assert.
+      - queue-data:/data
+    environment:
+      PORT: "4000"
+      DATA_DIR: /data
+    restart: unless-stopped
+
+volumes:
+  queue-data:

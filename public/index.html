@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>queuemaxxing — control panel</title>
+    <style>
+      :root {
+        --bg: #0b0e14;
+        --panel: #141922;
+        --panel-2: #1b2130;
+        --border: #262e3d;
+        --text: #e4e9f2;
+        --muted: #8b97ad;
+        --accent: #4ade80;
+        --accent-dim: #16351f;
+        --blue: #60a5fa;
+        --amber: #fbbf24;
+        --red: #f87171;
+        --mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      header {
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header h1 { margin: 0; font-size: 17px; letter-spacing: -0.2px; }
+      header h1 span { color: var(--accent); }
+      header .tag { color: var(--muted); font-size: 13px; }
+      header .spacer { flex: 1; }
+      .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; }
+      .layout { display: grid; grid-template-columns: 290px 1fr; gap: 0; min-height: calc(100vh - 61px); }
+      .sidebar { border-right: 1px solid var(--border); padding: 18px; }
+      .main { padding: 18px 24px; overflow: auto; }
+      h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+      .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+      label { display: block; font-size: 11px; color: var(--muted); margin: 9px 0 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+      input, select {
+        width: 100%; padding: 7px 9px; background: var(--bg); color: var(--text);
+        border: 1px solid var(--border); border-radius: 5px; font: inherit; font-size: 13px;
+      }
+      input:focus, select:focus { outline: none; border-color: var(--blue); }
+      button {
+        background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+        border-radius: 5px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer;
+      }
+      button:hover { border-color: var(--muted); }
+      button.primary { background: var(--accent-dim); border-color: #2c6b3f; color: var(--accent); font-weight: 600; }
+      button.primary:hover { background: #1d4a2b; }
+      button.tiny { padding: 3px 8px; font-size: 11px; }
+      .row { display: flex; gap: 8px; }
+      .row > * { flex: 1; }
+      .check { display: flex; align-items: center; gap: 7px; margin-top: 11px; }
+      .check input { width: auto; }
+      .check label { margin: 0; text-transform: none; font-size: 13px; color: var(--text); letter-spacing: 0; }
+      .qlist { display: flex; flex-direction: column; gap: 6px; }
+      .qitem {
+        text-align: left; width: 100%; padding: 9px 11px; border-radius: 6px;
+        background: var(--panel); border: 1px solid var(--border); cursor: pointer;
+      }
+      .qitem.active { border-color: var(--accent); background: var(--accent-dim); }
+      .qitem .name { font-weight: 600; font-size: 13px; }
+      .qitem .meta { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+      .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+      .badge {
+        font-family: var(--mono); font-size: 11px; padding: 3px 9px; border-radius: 20px;
+        border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+      }
+      .badge b { color: var(--text); }
+      .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .col h3 { font-size: 12px; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
+      .col h3 .count { font-family: var(--mono); color: var(--muted); font-weight: 400; }
+      .bucket { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px; min-height: 120px; max-height: 420px; overflow: auto; }
+      .msg { background: var(--panel-2); border: 1px solid var(--border); border-radius: 5px; padding: 7px 9px; margin-bottom: 6px; font-family: var(--mono); font-size: 11.5px; }
+      .msg .top { display: flex; gap: 7px; align-items: center; color: var(--muted); font-size: 10.5px; margin-bottom: 3px; }
+      .msg .payload { color: var(--text); word-break: break-all; }
+      .msg .actions { display: flex; gap: 5px; margin-top: 6px; }
+      .p0 { color: var(--red); } .p-low { color: var(--amber); } .p-none { color: var(--muted); }
+      .empty { color: var(--muted); font-size: 12px; text-align: center; padding: 26px 8px; font-style: italic; }
+      .toolbar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+      .hint { color: var(--muted); font-size: 12px; margin: -4px 0 12px; }
+      .hint code { font-family: var(--mono); color: var(--blue); }
+      #toast {
+        position: fixed; bottom: 18px; right: 18px; background: var(--panel-2);
+        border: 1px solid var(--border); border-left: 3px solid var(--accent);
+        padding: 10px 14px; border-radius: 6px; font-size: 13px; opacity: 0;
+        transition: opacity 0.2s; pointer-events: none; max-width: 380px;
+      }
+      #toast.show { opacity: 1; }
+      #toast.err { border-left-color: var(--red); }
+      .placeholder { color: var(--muted); text-align: center; padding: 80px 20px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>queue<span>maxxing</span></h1>
+      <span class="tag">FIFO / LIFO &times; priority &times; delay, on a write-ahead log</span>
+      <span class="spacer"></span>
+      <span class="tag"><span class="dot"></span> <span id="conn">live</span></span>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <h2>Queues</h2>
+        <div class="qlist" id="qlist"></div>
+
+        <div class="card" style="margin-top: 16px">
+          <h2>New queue</h2>
+          <label for="nq-name">Name</label>
+          <input id="nq-name" placeholder="orders" />
+          <label for="nq-mode">Ordering</label>
+          <select id="nq-mode">
+            <option value="fifo">FIFO — oldest first</option>
+            <option value="lifo">LIFO — newest first</option>
+          </select>
+          <div class="check">
+            <input type="checkbox" id="nq-priority" />
+            <label for="nq-priority">Priority enabled</label>
+          </div>
+          <label for="nq-attempts">Max attempts before DLQ</label>
+          <input id="nq-attempts" type="number" value="3" min="1" />
+          <button class="primary" style="width: 100%; margin-top: 12px" onclick="createQueue()">
+            Create queue
+          </button>
+        </div>
+      </aside>
+
+      <main class="main" id="main">
+        <div class="placeholder">Select a queue, or create one to begin.</div>
+      </main>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+      let selected = null;
+      let queues = [];
+
+      // --- tiny fetch helper ------------------------------------------------
+      async function api(path, options = {}) {
+        const res = await fetch(path, {
+          headers: { "Content-Type": "application/json" },
+          ...options,
+        });
+        if (res.status === 204) return null;
+        const body = await res.json().catch(() => null);
+        if (!res.ok) throw new Error(body?.error || `HTTP ${res.status}`);
+        return body;
+      }
+
+      function toast(message, isError = false) {
+        const el = document.getElementById("toast");
+        el.textContent = message;
+        el.className = isError ? "show err" : "show";
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => (el.className = ""), 2600);
+      }
+
+      const guard = (fn) => async (...args) => {
+        try { await fn(...args); } catch (err) { toast(err.message, true); }
+      };
+
+      // --- queue admin ------------------------------------------------------
+      const createQueue = guard(async () => {
+        const name = document.getElementById("nq-name").value.trim();
+        if (!name) return toast("Name is required", true);
+        await api("/queues", {
+          method: "POST",
+          body: JSON.stringify({
+            name,
+            mode: document.getElementById("nq-mode").value,
+            priority: document.getElementById("nq-priority").checked,
+            maxAttempts: Number(document.getElementById("nq-attempts").value) || 3,
+          }),
+        });
+        document.getElementById("nq-name").value = "";
+        selected = name;
+        toast(`Created "${name}"`);
+        await refresh();
+      });
+
+      const deleteQueue = guard(async () => {
+        if (!confirm(`Delete queue "${selected}" and its log?`)) return;
+        await api(`/queues/${selected}`, { method: "DELETE" });
+        toast(`Deleted "${selected}"`);
+        selected = null;
+        await refresh();
+      });
+
+      // --- producing / consuming -------------------------------------------
+      const send = guard(async () => {
+        const raw = document.getElementById("payload").value.trim();
+        let payload = raw;
+        try { payload = JSON.parse(raw); } catch { /* plain string is fine */ }
+
+        const dedupKey = document.getElementById("dedupKey").value.trim();
+        const result = await api(`/queues/${selected}/messages`, {
+          method: "POST",
+          body: JSON.stringify({
+            payload,
+            priority: Number(document.getElementById("priority").value) || 0,
+            delayMs: Number(document.getElementById("delay").value) || 0,
+            dedupKey: dedupKey || undefined,
+          }),
+        });
+        toast(result.deduplicated ? "Deduplicated — matched an existing message" : "Enqueued");
+        await refresh();
+      });
+
+      const consume = guard(async () => {
+        const message = await api(`/queues/${selected}/messages/next`, {
+          method: "POST",
+          body: JSON.stringify({ visibilityTimeoutMs: 15000 }),
+        });
+        toast(message ? `Reserved ${JSON.stringify(message.payload)}` : "Queue is empty");
+        await refresh();
+      });
+
+      const settle = guard(async (id, verb) => {
+        await api(`/queues/${selected}/messages/${id}/${verb}`, { method: "POST" });
+        toast(verb === "ack" ? "Acked — message is done" : "Nacked — returned to the queue");
+        await refresh();
+      });
+
+      const redrive = guard(async () => {
+        const { redriven } = await api(`/queues/${selected}/dlq/redrive`, { method: "POST" });
+        toast(`Redrove ${redriven} dead letter(s)`);
+        await refresh();
+      });
+
+      const replay = guard(async () => {
+        const fromSeq = Number(prompt("Replay from log sequence number:", "1"));
+        if (!fromSeq && fromSeq !== 0) return;
+        const { replayed } = await api(`/queues/${selected}/replay`, {
+          method: "POST",
+          body: JSON.stringify({ fromSeq }),
+        });
+        toast(`Replayed ${replayed} message(s) from seq ${fromSeq}`);
+        await refresh();
+      });
+
+      const seedDemo = guard(async () => {
+        // A spread designed to make the ordering rules visible at a glance.
+        const batch = [
+          { payload: "routine-cleanup", priority: 9 },
+          { payload: "PAGE-ONCALL", priority: 0 },
+          { payload: "send-receipt", priority: 5 },
+          { payload: "PAGE-ONCALL-2", priority: 0 },
+          { payload: "nightly-report", priority: 9 },
+          { payload: "scheduled-in-4s", priority: 0, delayMs: 4000 },
+        ];
+        for (const item of batch) {
+          await api(`/queues/${selected}/messages`, { method: "POST", body: JSON.stringify(item) });
+        }
+        toast("Seeded 6 messages (one delayed 4s)");
+        await refresh();
+      });
+
+      // --- rendering --------------------------------------------------------
+      function priorityClass(priority) {
+        if (priority === 0) return "p0";
+        if (priority <= 5) return "p-low";
+        return "p-none";
+      }
+
+      function renderMessage(message, bucket) {
+        const payload = typeof message.payload === "string"
+          ? message.payload
+          : JSON.stringify(message.payload);
+        const countdown = bucket === "delayed"
+          ? `<span>in ${Math.max(0, Math.round((message.availableAt - Date.now()) / 100) / 10)}s</span>`
+          : "";
+        const attempts = message.attempts > 0 ? `<span>· attempt ${message.attempts + 1}</span>` : "";
+        const lineage = message.replayOf ? `<span title="replay of ${message.replayOf}">· replay</span>` : "";
+        const actions = bucket === "inFlight"
+          ? `<div class="actions">
+               <button class="tiny" onclick="settle('${message.id}','ack')">ack</button>
+               <button class="tiny" onclick="settle('${message.id}','nack')">nack</button>
+             </div>`
+          : "";
+        return `<div class="msg">
+          <div class="top">
+            <span>#${message.seq}</span>
+            <span class="${priorityClass(message.priority)}">p${message.priority}</span>
+            ${countdown}${attempts}${lineage}
+          </div>
+          <div class="payload">${escapeHtml(payload)}</div>
+          ${actions}
+        </div>`;
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (c) =>
+          ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+        );
+      }
+
+      function renderBucket(items, bucket, emptyText) {
+        if (!items.length) return `<div class="empty">${emptyText}</div>`;
+        return items.map((m) => renderMessage(m, bucket)).join("");
+      }
+
+      function renderSidebar() {
+        document.getElementById("qlist").innerHTML = queues.length
+          ? queues.map((q) => `
+              <button class="qitem ${q.name === selected ? "active" : ""}" onclick="select('${q.name}')">
+                <div class="name">${escapeHtml(q.name)}</div>
+                <div class="meta">${q.mode}${q.priorityEnabled ? "+priority" : ""} · ${q.ready}r ${q.delayed}d ${q.inFlight}f</div>
+              </button>`).join("")
+          : `<div class="empty">No queues yet</div>`;
+      }
+
+      async function renderMain() {
+        const main = document.getElementById("main");
+        if (!selected) {
+          main.innerHTML = `<div class="placeholder">Select a queue, or create one to begin.</div>`;
+          return;
+        }
+
+        const stats = queues.find((q) => q.name === selected);
+        if (!stats) { selected = null; return renderMain(); }
+
+        const [peek, dlq] = await Promise.all([
+          api(`/queues/${selected}/peek`),
+          api(`/queues/${selected}/dlq`),
+        ]);
+
+        const describe = stats.priorityEnabled
+          ? `priority, then ${stats.mode === "fifo" ? "oldest" : "newest"} first`
+          : `${stats.mode === "fifo" ? "oldest" : "newest"} first`;
+
+        main.innerHTML = `
+          <div class="badges">
+            <span class="badge"><b>${escapeHtml(stats.name)}</b></span>
+            <span class="badge">${stats.mode}${stats.priorityEnabled ? " + priority" : ""}</span>
+            <span class="badge">ready <b>${stats.ready}</b></span>
+            <span class="badge">delayed <b>${stats.delayed}</b></span>
+            <span class="badge">in flight <b>${stats.inFlight}</b></span>
+            <span class="badge">dead <b>${stats.dead}</b></span>
+            <span class="badge">log seq <b>${stats.headSeq}</b></span>
+          </div>
+          <div class="hint">Delivery order: <code>${describe}</code>. Lower priority number wins.</div>
+
+          <div class="card">
+            <h2>Produce</h2>
+            <div class="row">
+              <div style="flex: 3">
+                <label for="payload">Payload (JSON or text)</label>
+                <input id="payload" value="hello" />
+              </div>
+              <div>
+                <label for="priority">Priority</label>
+                <input id="priority" type="number" value="0" />
+              </div>
+              <div>
+                <label for="delay">Delay (ms)</label>
+                <input id="delay" type="number" value="0" />
+              </div>
+              <div>
+                <label for="dedupKey">Dedup key (optional)</label>
+                <input id="dedupKey" placeholder="order-42" />
+              </div>
+            </div>
+            <div class="toolbar" style="margin-top: 12px; margin-bottom: 0">
+              <button class="primary" onclick="send()">Enqueue</button>
+              <button onclick="consume()">Consume next</button>
+              <button onclick="seedDemo()">Seed demo messages</button>
+              <button onclick="replay()">Replay from seq…</button>
+              <span style="flex: 1"></span>
+              <button onclick="deleteQueue()">Delete queue</button>
+            </div>
+          </div>
+
+          <div class="cols">
+            <div class="col">
+              <h3>Ready <span class="count">${peek.ready.length} shown</span></h3>
+              <div class="bucket">${renderBucket(peek.ready, "ready", "nothing ready")}</div>
+            </div>
+            <div class="col">
+              <h3>Delayed <span class="count">${peek.delayed.length} shown</span></h3>
+              <div class="bucket">${renderBucket(peek.delayed, "delayed", "nothing scheduled")}</div>
+            </div>
+            <div class="col">
+              <h3>In flight <span class="count">${peek.inFlight.length} shown</span></h3>
+              <div class="bucket">${renderBucket(peek.inFlight, "inFlight", "no leases held")}</div>
+            </div>
+          </div>
+
+          ${dlq.length ? `
+            <div class="card" style="margin-top: 16px">
+              <h2>Dead letters — ${dlq.length}</h2>
+              <div class="bucket" style="min-height: 0">${dlq.map((m) => renderMessage(m, "dead")).join("")}</div>
+              <button style="margin-top: 10px" onclick="redrive()">Redrive all</button>
+            </div>` : ""}
+        `;
+      }
+
+      function select(name) {
+        selected = name;
+        refresh();
+      }
+
+      async function refresh() {
+        try {
+          queues = await api("/queues");
+          document.getElementById("conn").textContent = "live";
+          renderSidebar();
+          await renderMain();
+        } catch {
+          document.getElementById("conn").textContent = "disconnected";
+        }
+      }
+
+      // Poll rather than hold a socket open: the whole point of the delayed and
+      // in-flight buckets is watching them change over time.
+      refresh();
+      setInterval(() => {
+        // Don't clobber a field the user is typing into.
+        if (document.activeElement?.tagName !== "INPUT") refresh();
+      }, 1000);
+    </script>
+  </body>
+</html>
