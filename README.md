@@ -1,23 +1,14 @@
 # queuemaxxing
 
-A frankenstein queue over HTTP: **FIFO or LIFO × priority × delay**, in any combination, on a storage engine it manages itself.
-
-No database. No broker. No external queue. One process, one append-only log per queue.
-
-```
-delay + priority + LIFO     priority + FIFO     plain FIFO     LIFO
-```
-are not four implementations. They are one heap with a different comparator.
-
----
+A frankenstein queue over HTTP: **FIFO or LIFO × priority × delay**, in any combination, on a storage engine that manages itself.
 
 ## The idea in one screen
 
 Three observations do all the work:
 
 1. **Ordering is a comparator.** FIFO, LIFO, priority-FIFO and priority-LIFO differ only in how two messages are compared. One binary heap plus one comparator function covers all of them, so adding a mode is ~3 lines, not a subsystem. → [`src/heap.ts`](src/heap.ts), [`Queue.isHigherPriority`](src/queue.ts)
-2. **Delay is visibility, not ordering.** A second heap keyed on `availableAt` holds messages that exist but cannot be seen yet, and drains into the ready heap as they mature. Delay therefore composes with *every* ordering mode for free.
-3. **Durability is a log.** Every state change is appended to a write-ahead log and fsync'd before the client is told it happened. Restarting replays the log. That single decision satisfies "durable", "survives restarts", and — because the log keeps history — makes replay possible.
+2. **Delay is visibility, not ordering.** A second heap keyed on `availableAt` holds messages that exist but cannot be seen yet, and drains into the ready heap as they mature. Delay therefore composes with every ordering mode for free.
+3. **Durability is a log.** Every state change is appended to a write-ahead log and fsync'd before the client is told it happened. Restarting replays the log. 
 
 ---
 
@@ -78,9 +69,7 @@ curl localhost:4000/queues/alerts/peek     # exact delivery order, without consu
 
 Every mutation — `enqueue`, `lock`, `ack`, `nack`, `expire`, `dead` — is appended to `data/<queue>.wal` as one JSON line and **fsync'd before the HTTP response is sent**. A write the client saw succeed is on disk. A crash can therefore only lose writes that were never acknowledged, which no client is entitled to assume happened.
 
-On boot the log is replayed to rebuild exact state, including a subtlety that matters: a message with a `lock` and no matching `ack` was in flight when the process died. It returns to the queue with its attempt counted, rather than being lost — at-least-once, not at-most-once.
-
-A crash can tear the final line mid-write. That line is detected by parse failure and discarded, because it can only ever be an unacknowledged write. Corruption anywhere *earlier* in the log is a real fault and is raised rather than silently healed.
+On boot the log is replayed to rebuild exact state. An important subtlety to note is that if a message with a `lock` and no matching `ack` was in flight when the process died, it returns to the queue with its attempt counted, rather than being lost, at-least-once, not at-most-once.
 
 ```
 $ npm run prove-durability
