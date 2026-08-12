@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>queuemaxxing — user guide</title>
+    <style>
+      :root {
+        --bg: #0b0e14;
+        --panel: #141922;
+        --panel-2: #1b2130;
+        --border: #262e3d;
+        --text: #e4e9f2;
+        --muted: #8b97ad;
+        --accent: #4ade80;
+        --accent-dim: #16351f;
+        --blue: #60a5fa;
+        --amber: #fbbf24;
+        --red: #f87171;
+        --mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 14px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      header {
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        position: sticky;
+        top: 0;
+        background: var(--bg);
+        z-index: 5;
+      }
+      header h1 { margin: 0; font-size: 17px; letter-spacing: -0.2px; }
+      header h1 span { color: var(--accent); }
+      header .spacer { flex: 1; }
+      .backlink {
+        color: var(--accent); text-decoration: none; font-size: 13px;
+        border: 1px solid #2c6b3f; border-radius: 5px; padding: 5px 11px;
+      }
+      .backlink:hover { background: var(--accent-dim); }
+
+      main { max-width: 820px; margin: 0 auto; padding: 34px 24px 100px; }
+
+      h2 {
+        font-size: 19px;
+        margin: 44px 0 6px;
+        letter-spacing: -0.2px;
+      }
+      h2:first-of-type { margin-top: 0; }
+      .sub { color: var(--muted); margin: 0 0 18px; }
+
+      .lede {
+        font-size: 15px;
+        color: var(--muted);
+        border-left: 2px solid var(--accent);
+        padding-left: 14px;
+        margin: 0 0 38px;
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px 18px;
+        margin-bottom: 12px;
+      }
+      .card h3 {
+        margin: 0 0 6px;
+        font-size: 14.5px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .card p { margin: 0 0 8px; color: var(--muted); }
+      .card p:last-child { margin-bottom: 0; }
+      .card p strong { color: var(--text); font-weight: 600; }
+
+      .pill {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 2px 8px;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .pill.ready { color: var(--accent); border-color: #2c6b3f; }
+      .pill.delayed { color: var(--amber); border-color: #6b5320; }
+      .pill.flight { color: var(--blue); border-color: #2b4d75; }
+      .pill.dead { color: var(--red); border-color: #6b2f2f; }
+
+      code {
+        font-family: var(--mono);
+        font-size: 12.4px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        padding: 1px 5px;
+        border-radius: 4px;
+        color: var(--text);
+      }
+      .btn {
+        font-family: inherit;
+        font-size: 12.5px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 2px 9px;
+        white-space: nowrap;
+      }
+      .btn.primary { background: var(--accent-dim); border-color: #2c6b3f; color: var(--accent); }
+
+      table { border-collapse: collapse; width: 100%; }
+      .tablewrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); }
+      th, td { text-align: left; padding: 11px 15px; border-bottom: 1px solid var(--border); vertical-align: top; }
+      th {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--muted);
+        font-weight: 500;
+        background: var(--panel-2);
+        white-space: nowrap;
+      }
+      tbody tr:last-child td { border-bottom: none; }
+      td { color: var(--muted); }
+      td:first-child { color: var(--text); white-space: nowrap; }
+
+      ol.tour { counter-reset: t; list-style: none; padding: 0; margin: 0; }
+      ol.tour li {
+        counter-increment: t;
+        position: relative;
+        padding: 0 0 14px 40px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+        color: var(--muted);
+      }
+      ol.tour li:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+      ol.tour li::before {
+        content: counter(t);
+        position: absolute;
+        left: 0; top: 0;
+        width: 25px; height: 25px;
+        display: grid; place-items: center;
+        border: 1px solid var(--accent);
+        border-radius: 50%;
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 11.5px;
+      }
+      ol.tour b { color: var(--text); font-weight: 600; }
+
+      .note {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-left: 2px solid var(--amber);
+        border-radius: 0 6px 6px 0;
+        padding: 13px 16px;
+        color: var(--muted);
+        margin: 18px 0 0;
+      }
+      .note b { color: var(--text); }
+      a { color: var(--blue); }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>queue<span>maxxing</span> — user guide</h1>
+      <span class="spacer"></span>
+      <a class="backlink" href="/">&larr; Back to control panel</a>
+    </header>
+
+    <main>
+      <p class="lede">
+        A queue holds messages until something is ready to process them. You put messages in,
+        workers take them out one at a time, and confirm when they're done. This panel lets you
+        do all of that by hand so you can watch it happen.
+      </p>
+
+      <h2>The three columns</h2>
+      <p class="sub">Every message is in exactly one of these at any moment.</p>
+
+      <div class="card">
+        <h3><span class="pill ready">Ready</span> waiting to be picked up</h3>
+        <p>Messages available right now, listed in <strong>the exact order they'll be handed out</strong>. The top one is next.</p>
+        <p>If the order looks surprising, check the line under the badges — it tells you the rule this queue is using.</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="pill delayed">Delayed</span> scheduled for later</h3>
+        <p>Messages that exist but aren't visible yet, each showing a live countdown. When it hits zero the message moves to Ready automatically.</p>
+        <p>Use this for "retry in 30 seconds" or "send this reminder tomorrow". There's no upper limit on how far ahead you can schedule.</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="pill flight">In flight</span> handed out, not yet confirmed</h3>
+        <p>A worker has taken this message but hasn't said whether it succeeded. It's <strong>reserved, not deleted</strong> — no other worker can get it.</p>
+        <p>Each one has <span class="btn">ack</span> and <span class="btn">nack</span> buttons so you can play the part of the worker.</p>
+        <p><strong>If nobody confirms it, it comes back.</strong> Every reservation has a time limit, and when that expires the message returns to Ready with its attempt counted. That's what stops a crashed worker from losing your message.</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="pill dead">Dead letters</span> gave up on these</h3>
+        <p>A panel that appears at the bottom only when a message has failed too many times (the <strong>Max attempts</strong> you set when creating the queue).</p>
+        <p>Without this, one permanently broken message would be retried forever and block everything behind it. <span class="btn">Redrive all</span> puts them back with a fresh attempt count, once you've fixed whatever was wrong.</p>
+      </div>
+
+      <h2>Creating a queue</h2>
+      <p class="sub">These are fixed when you create it — a queue's ordering is part of its promise.</p>
+
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Field</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>Name</td><td>Letters, digits, dashes and underscores. Used in the URL.</td></tr>
+            <tr>
+              <td>Ordering</td>
+              <td><b>FIFO</b> hands out the oldest message first — the normal choice, and fair.<br />
+                  <b>LIFO</b> hands out the newest first. Useful when fresh data makes older data irrelevant.</td>
+            </tr>
+            <tr>
+              <td>Priority enabled</td>
+              <td>When on, priority is checked first and the FIFO/LIFO rule only breaks ties between messages of equal priority. When off, priority is ignored completely.</td>
+            </tr>
+            <tr><td>Max attempts</td><td>How many failures a message gets before it's moved to Dead letters. Default 3 here.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Sending a message</h2>
+
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Field</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>Payload</td><td>The content. Type JSON like <code>{"user":"alice"}</code> and it's stored as JSON; anything else is stored as plain text.</td></tr>
+            <tr><td>Priority</td><td><b>Lower number = more urgent.</b> <code>0</code> beats <code>9</code>. Only has an effect if the queue was created with priority enabled.</td></tr>
+            <tr><td>Delay (ms)</td><td>Hold the message invisible for this many milliseconds. <code>5000</code> is five seconds. Leave <code>0</code> to send immediately.</td></tr>
+            <tr><td>Dedup key</td><td>Optional safety net. Send the same key twice within five minutes and the second one is ignored, returning the original instead of creating a duplicate. Use it when a retry must not cause the work to happen twice — like charging a card.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>The buttons</h2>
+
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Button</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td><span class="btn primary">Enqueue</span></td><td>Adds the message from the form above. It lands in Ready, or in Delayed if you set a delay.</td></tr>
+            <tr><td><span class="btn">Consume next</span></td><td>Acts as a worker: takes the top Ready message and moves it to In flight. Nothing is deleted yet.</td></tr>
+            <tr><td><span class="btn">ack</span></td><td>"I finished this successfully." The message is done and will never be delivered again.</td></tr>
+            <tr><td><span class="btn">nack</span></td><td>"I failed." The message returns to Ready immediately with its attempt count raised — or moves to Dead letters if it's out of attempts.</td></tr>
+            <tr><td><span class="btn">Seed demo messages</span></td><td>Adds six messages with mixed priorities and one delayed, so you can see the ordering rules at a glance without typing.</td></tr>
+            <tr><td><span class="btn">Replay history</span></td><td>Re-delivers messages that were <em>already processed and acked</em>. See below.</td></tr>
+            <tr><td><span class="btn">Redrive all</span></td><td>Moves everything out of Dead letters back into Ready with a clean slate.</td></tr>
+            <tr><td><span class="btn">Delete queue</span></td><td>Removes the queue and its stored data permanently.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Replay, and the <code>#</code> numbers</h2>
+
+      <div class="card">
+        <p>Every message shows a <code>#number</code> — its permanent <strong>position in the log</strong>, assigned when it arrived and never reused.</p>
+        <p>Confirming a message doesn't erase it. It leaves the queue, but its record stays on disk for a retention period. That means you can go back and <strong>run old messages through again</strong>: <span class="btn">Replay history</span> asks for a position and re-sends everything from there as new messages, tagged <code>· replay</code>.</p>
+        <p>The reason you'd want this: you discover a bug in whatever was processing the messages. You fix the bug, then replay the affected range through the corrected code.</p>
+      </div>
+
+      <h2>The badges</h2>
+      <p class="sub">The row of chips at the top of a queue.</p>
+
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Badge</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>mode</td><td>The ordering rule, e.g. <code>lifo + priority</code>.</td></tr>
+            <tr><td>ready / delayed / in flight / dead</td><td>How many messages are in each state.</td></tr>
+            <tr><td>log entries</td><td>Total records written to disk for this queue. Also the newest <code>#</code> position, so it tells you the range replay can reach.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Try it in two minutes</h2>
+
+      <ol class="tour">
+        <li>Create a queue named <b>demo</b>, ordering <b>LIFO</b>, with <b>Priority enabled</b> ticked.</li>
+        <li>Click <b>Seed demo messages</b>. Look at Ready: the two <code>p0</code> messages are on top, and among equal priorities the <em>newest</em> comes first — that's LIFO. One message sits in Delayed with a countdown.</li>
+        <li>Click <b>Consume next</b>. The top message moves to In flight. Click <b>nack</b> — it returns to Ready, now marked <code>attempt 2</code>.</li>
+        <li>Nack the same message until it runs out of attempts. It disappears from Ready and a <b>Dead letters</b> panel appears. Click <b>Redrive all</b> to bring it back.</li>
+        <li>Type <code>order-42</code> into <b>Dedup key</b> and click <b>Enqueue</b> twice. The second time says <em>"Deduplicated"</em> and the count only rises by one.</li>
+        <li>Wait for the delayed message to reach zero and watch it jump into Ready on its own.</li>
+        <li>Drain the queue with <b>Consume next</b> + <b>ack</b> until Ready is empty, then click <b>Replay history</b> and enter <code>1</code>. Everything comes back, tagged <code>· replay</code>.</li>
+      </ol>
+
+      <div class="note">
+        <b>Everything here survives a restart.</b> Stop the server, start it again, and the queues,
+        their messages, their delays and their attempt counts are all exactly where you left them.
+        Messages that were In flight come back as Ready, because a worker that never confirmed is
+        assumed to have failed — better a message delivered twice than one lost.
+      </div>
+    </main>
+  </body>
+</html>

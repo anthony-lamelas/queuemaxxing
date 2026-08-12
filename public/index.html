@@ -38,7 +38,11 @@
       header h1 span { color: var(--accent); }
       header .tag { color: var(--muted); font-size: 13px; }
       header .spacer { flex: 1; }
-      .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; }
+      .guidelink {
+        color: var(--accent); text-decoration: none; font-size: 13px;
+        border: 1px solid #2c6b3f; border-radius: 5px; padding: 5px 11px;
+      }
+      .guidelink:hover { background: var(--accent-dim); }
       .layout { display: grid; grid-template-columns: 290px 1fr; gap: 0; min-height: calc(100vh - 61px); }
       .sidebar { border-right: 1px solid var(--border); padding: 18px; }
       .main { padding: 18px 24px; overflow: auto; }
@@ -104,9 +108,8 @@
   <body>
     <header>
       <h1>queue<span>maxxing</span></h1>
-      <span class="tag">FIFO / LIFO &times; priority &times; delay, on a write-ahead log</span>
       <span class="spacer"></span>
-      <span class="tag"><span class="dot"></span> <span id="conn">live</span></span>
+      <a class="guidelink" href="/guide.html">User guide &rarr;</a>
     </header>
 
     <div class="layout">
@@ -356,7 +359,7 @@
             <span class="badge">delayed <b>${stats.delayed}</b></span>
             <span class="badge">in flight <b>${stats.inFlight}</b></span>
             <span class="badge">dead <b>${stats.dead}</b></span>
-            <span class="badge" title="entries written to the write-ahead log; the newest log position">log entries <b>${stats.headSeq}</b></span>
+            <span class="badge" title="records written to disk for this queue — also the newest # position, so it's how far Replay history can reach">log entries <b>${stats.headSeq}</b></span>
           </div>
           <div class="hint">Delivery order: <code>${describe}</code>. Lower priority number wins.</div>
 
@@ -422,11 +425,10 @@
       async function refresh() {
         try {
           queues = await api("/queues");
-          document.getElementById("conn").textContent = "live";
           renderSidebar();
           await renderMain();
         } catch {
-          document.getElementById("conn").textContent = "disconnected";
+          // Server unreachable — the next poll retries on its own.
         }
       }
 
