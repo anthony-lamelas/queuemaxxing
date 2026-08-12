@@ -46,7 +46,7 @@ describe("delay", () => {
     await queue.close();
   });
 
-  it("composes delay with priority LIFO — the full frankenstein", async () => {
+  it("composes delay with priority LIFO, the full frankenstein", async () => {
     const queue = await openQueue(await scratch(), { mode: "lifo", priorityEnabled: true });
     await queue.enqueue("a", { priority: 5, delayMs: 100 });
     await queue.enqueue("b", { priority: 0, delayMs: 100 });

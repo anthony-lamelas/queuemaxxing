@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>queuemaxxing — user guide</title>
+    <title>queuemaxxing user guide</title>
     <style>
       :root {
         --bg: #0b0e14;
@@ -175,7 +175,7 @@
   </head>
   <body>
     <header>
-      <h1>queue<span>maxxing</span> — user guide</h1>
+      <h1>queue<span>maxxing</span> user guide</h1>
       <span class="spacer"></span>
       <a class="backlink" href="/">&larr; Back to control panel</a>
     </header>
@@ -193,7 +193,7 @@
       <div class="card">
         <h3><span class="pill ready">Ready</span> waiting to be picked up</h3>
         <p>Messages available right now, listed in <strong>the exact order they'll be handed out</strong>. The top one is next.</p>
-        <p>If the order looks surprising, check the line under the badges — it tells you the rule this queue is using.</p>
+        <p>If the order looks surprising, check the line under the badges. It tells you the rule this queue is using.</p>
       </div>
 
       <div class="card">
@@ -204,7 +204,7 @@
 
       <div class="card">
         <h3><span class="pill flight">In flight</span> handed out, not yet confirmed</h3>
-        <p>A worker has taken this message but hasn't said whether it succeeded. It's <strong>reserved, not deleted</strong> — no other worker can get it.</p>
+        <p>A worker has taken this message but hasn't said whether it succeeded. It's <strong>reserved, not deleted</strong>, so no other worker can get it.</p>
         <p>Each one has <span class="btn">ack</span> and <span class="btn">nack</span> buttons so you can play the part of the worker.</p>
         <p><strong>If nobody confirms it, it comes back.</strong> Every reservation has a time limit, and when that expires the message returns to Ready with its attempt counted. That's what stops a crashed worker from losing your message.</p>
       </div>
@@ -216,7 +216,7 @@
       </div>
 
       <h2>Creating a queue</h2>
-      <p class="sub">These are fixed when you create it — a queue's ordering is part of its promise.</p>
+      <p class="sub">These are fixed when you create it. A queue's ordering is part of its promise.</p>
 
       <div class="tablewrap">
         <table>
@@ -225,7 +225,7 @@
             <tr><td>Name</td><td>Letters, digits, dashes and underscores. Used in the URL.</td></tr>
             <tr>
               <td>Ordering</td>
-              <td><b>FIFO</b> hands out the oldest message first — the normal choice, and fair.<br />
+              <td><b>FIFO</b> hands out the oldest message first. The normal choice, and fair.<br />
                   <b>LIFO</b> hands out the newest first. Useful when fresh data makes older data irrelevant.</td>
             </tr>
             <tr>
@@ -246,7 +246,7 @@
             <tr><td>Payload</td><td>The content. Type JSON like <code>{"user":"alice"}</code> and it's stored as JSON; anything else is stored as plain text.</td></tr>
             <tr><td>Priority</td><td><b>Lower number = more urgent.</b> <code>0</code> beats <code>9</code>. Only has an effect if the queue was created with priority enabled.</td></tr>
             <tr><td>Delay (ms)</td><td>Hold the message invisible for this many milliseconds. <code>5000</code> is five seconds. Leave <code>0</code> to send immediately.</td></tr>
-            <tr><td>Dedup key</td><td>Optional safety net. Send the same key twice within five minutes and the second one is ignored, returning the original instead of creating a duplicate. Use it when a retry must not cause the work to happen twice — like charging a card.</td></tr>
+            <tr><td>Dedup key</td><td>Optional safety net. Send the same key twice within five minutes and the second one is ignored, returning the original instead of creating a duplicate. Use it when a retry must not cause the work to happen twice, like charging a card.</td></tr>
           </tbody>
         </table>
       </div>
@@ -260,7 +260,7 @@
             <tr><td><span class="btn primary">Enqueue</span></td><td>Adds the message from the form above. It lands in Ready, or in Delayed if you set a delay.</td></tr>
             <tr><td><span class="btn">Consume next</span></td><td>Acts as a worker: takes the top Ready message and moves it to In flight. Nothing is deleted yet.</td></tr>
             <tr><td><span class="btn">ack</span></td><td>"I finished this successfully." The message is done and will never be delivered again.</td></tr>
-            <tr><td><span class="btn">nack</span></td><td>"I failed." The message returns to Ready immediately with its attempt count raised — or moves to Dead letters if it's out of attempts.</td></tr>
+            <tr><td><span class="btn">nack</span></td><td>"I failed." The message returns to Ready immediately with its attempt count raised, or moves to Dead letters if it's out of attempts.</td></tr>
             <tr><td><span class="btn">Seed demo messages</span></td><td>Adds six messages with mixed priorities and one delayed, so you can see the ordering rules at a glance without typing.</td></tr>
             <tr><td><span class="btn">Replay history</span></td><td>Re-delivers messages that were <em>already processed and acked</em>. See below.</td></tr>
             <tr><td><span class="btn">Redrive all</span></td><td>Moves everything out of Dead letters back into Ready with a clean slate.</td></tr>
@@ -272,7 +272,7 @@
       <h2>Replay, and the <code>#</code> numbers</h2>
 
       <div class="card">
-        <p>Every message shows a <code>#number</code> — its permanent <strong>position in the log</strong>, assigned when it arrived and never reused.</p>
+        <p>Every message shows a <code>#number</code>, its permanent <strong>position in the log</strong>, assigned when it arrived and never reused.</p>
         <p>Confirming a message doesn't erase it. It leaves the queue, but its record stays on disk for a retention period. That means you can go back and <strong>run old messages through again</strong>: <span class="btn">Replay history</span> asks for a position and re-sends everything from there as new messages, tagged <code>· replay</code>.</p>
         <p>The reason you'd want this: you discover a bug in whatever was processing the messages. You fix the bug, then replay the affected range through the corrected code.</p>
       </div>
@@ -295,8 +295,8 @@
 
       <ol class="tour">
         <li>Create a queue named <b>demo</b>, ordering <b>LIFO</b>, with <b>Priority enabled</b> ticked.</li>
-        <li>Click <b>Seed demo messages</b>. Look at Ready: the two <code>p0</code> messages are on top, and among equal priorities the <em>newest</em> comes first — that's LIFO. One message sits in Delayed with a countdown.</li>
-        <li>Click <b>Consume next</b>. The top message moves to In flight. Click <b>nack</b> — it returns to Ready, now marked <code>attempt 2</code>.</li>
+        <li>Click <b>Seed demo messages</b>. Look at Ready: the two <code>p0</code> messages are on top, and among equal priorities the <em>newest</em> comes first. That's LIFO. One message sits in Delayed with a countdown.</li>
+        <li>Click <b>Consume next</b>. The top message moves to In flight. Click <b>nack</b> and it returns to Ready, now marked <code>attempt 2</code>.</li>
         <li>Nack the same message until it runs out of attempts. It disappears from Ready and a <b>Dead letters</b> panel appears. Click <b>Redrive all</b> to bring it back.</li>
         <li>Type <code>order-42</code> into <b>Dedup key</b> and click <b>Enqueue</b> twice. The second time says <em>"Deduplicated"</em> and the count only rises by one.</li>
         <li>Wait for the delayed message to reach zero and watch it jump into Ready on its own.</li>
@@ -307,7 +307,7 @@
         <b>Everything here survives a restart.</b> Stop the server, start it again, and the queues,
         their messages, their delays and their attempt counts are all exactly where you left them.
         Messages that were In flight come back as Ready, because a worker that never confirmed is
-        assumed to have failed — better a message delivered twice than one lost.
+        assumed to have failed. Better a message delivered twice than one lost.
       </div>
     </main>
   </body>

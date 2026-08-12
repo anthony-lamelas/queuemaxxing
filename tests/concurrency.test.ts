@@ -27,7 +27,7 @@ describe("concurrency", () => {
     /**
      * A queue written the obvious way: look at the head, persist the
      * reservation, then remove it. Every step is correct in isolation. The
-     * defect is the `await` in the middle — the event loop switches to another
+     * defect is the `await` in the middle. The event loop switches to another
      * pending request there, and that request sees the same head.
      *
      * Single-threaded does not mean serialised.

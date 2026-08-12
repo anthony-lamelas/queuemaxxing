@@ -22,7 +22,7 @@
  *   1. Every critical section that touches queue state is *synchronous*. It
  *      cannot yield, so it cannot interleave, so the bug above is impossible
  *      by construction. Durability barriers are deliberately awaited outside
- *      the lock — see `Queue.enqueue` — because holding a lock across an fsync
+ *      the lock (see `Queue.enqueue`), because holding a lock across an fsync
  *      serialises all writers behind a disk barrier and starves group commit.
  *
  *   2. This lock enforces that property rather than leaving it to convention.

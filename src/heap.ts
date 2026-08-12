@@ -2,7 +2,7 @@
  * Binary heap with a caller-supplied comparator.
  *
  * This is the whole trick behind the "frankenstein" requirement. FIFO, LIFO,
- * priority-FIFO and priority-LIFO are not four implementations — they are one
+ * priority-FIFO and priority-LIFO are not four implementations. They are one
  * heap handed four different comparators. Delay is the same heap ordered by
  * `availableAt` instead. Adding a fifth ordering mode is a comparator, not a
  * subsystem.
@@ -58,7 +58,7 @@ export class BinaryHeap<T> {
 
   /**
    * Items in the exact order `pop()` would return them. O(n log n) because it
-   * drains a copy of the heap — used by the UI's queue preview, never by the
+   * drains a copy of the heap. Used by the UI's queue preview, never by the
    * delivery path.
    */
   ordered(): T[] {

@@ -64,6 +64,6 @@ export interface QueueStats {
   delayed: number;
   inFlight: number;
   dead: number;
-  /** Highest log sequence number written so far — the replay high-water mark. */
+  /** Highest log sequence number written so far. The replay high-water mark. */
   headSeq: number;
 }

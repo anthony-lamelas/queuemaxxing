@@ -23,7 +23,7 @@ function rate(ops: number, ms: number): string {
 }
 
 /**
- * Group commit only helps when writes actually overlap — a batch of one is
+ * Group commit only helps when writes actually overlap. A batch of one is
  * just an fsync. So the honest comparison is not "flag on vs flag off", it is
  * one writer at a time (each paying its own barrier) versus many concurrent
  * writers sharing one.
@@ -109,7 +109,7 @@ async function benchQueue(): Promise<void> {
 }
 
 async function main() {
-  console.log(`\nqueuemaxxing benchmark — ${OPS.toLocaleString()} operations each`);
+  console.log(`\nqueuemaxxing benchmark: ${OPS.toLocaleString()} operations each`);
   console.log(`node ${process.version} on ${os.platform()} ${os.arch()}, ${os.cpus()[0]?.model?.trim()}\n`);
 
   console.log("write-ahead log durability");

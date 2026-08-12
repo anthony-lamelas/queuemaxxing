@@ -31,7 +31,7 @@ export interface WalEntry {
 export interface WalOptions {
   /**
    * When true (default) writes are batched and flushed with a single fsync per
-   * batch. When false every append gets its own fsync — slower, and used by
+   * batch. When false every append gets its own fsync: slower, and used by
    * the benchmark to quantify what group commit actually buys.
    */
   groupCommit?: boolean;
@@ -47,7 +47,7 @@ interface PendingWrite {
 }
 
 /**
- * Append-only write-ahead log. This IS the storage engine — there is no
+ * Append-only write-ahead log. This IS the storage engine. There is no
  * database underneath it, per the brief.
  *
  * Durability contract: `append()` does not resolve until the bytes have been
@@ -136,9 +136,9 @@ export class WriteAheadLog {
   /**
    * Stage an entry and hand back both halves of the write separately:
    *
-   *   entry   — available immediately, with its sequence number already
+   *   entry:   available immediately, with its sequence number already
    *             assigned, so callers can update in-memory state at once
-   *   durable — resolves once the bytes are on disk
+   *   durable: resolves once the bytes are on disk
    *
    * Splitting the two is what lets the queue hold its lock only for the
    * in-memory mutation and take the fsync barrier *outside* the critical
@@ -147,7 +147,7 @@ export class WriteAheadLog {
    * nothing to batch.
    *
    * The sequence number is assigned synchronously, before any await, so the
-   * order of calls is the order recorded in the log — which is what lets
+   * order of calls is the order recorded in the log, which is what lets
    * `seq` serve as the queue's arrival clock.
    */
   appendNow(
@@ -238,7 +238,7 @@ export class WriteAheadLog {
   /**
    * Bound log growth without breaking replay.
    *
-   * The naive move — delete everything that has been acked — is wrong here,
+   * The naive move (delete everything that has been acked) is wrong here,
    * because acked messages are exactly what a replay wants to read back. So
    * compaction is driven by *retention*, not by consumption: an entry is kept
    * if it is still inside the retention window, or if it belongs to a message

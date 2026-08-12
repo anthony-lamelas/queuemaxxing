@@ -16,7 +16,7 @@ describe("binary heap", () => {
     assert.deepEqual(out, [1, 1, 3, 5, 7, 9]);
   });
 
-  it("reverses when the comparator reverses — the FIFO/LIFO mechanism", () => {
+  it("reverses when the comparator reverses, the FIFO/LIFO mechanism", () => {
     const descending = new BinaryHeap<number>((a, b) => a > b);
     for (const n of [5, 3, 9, 1]) descending.push(n);
     assert.deepEqual(descending.ordered(), [9, 5, 3, 1]);

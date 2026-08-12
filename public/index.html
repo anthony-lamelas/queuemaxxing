@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>queuemaxxing — control panel</title>
+    <title>queuemaxxing control panel</title>
     <style>
       :root {
         --bg: #0b0e14;
@@ -154,8 +154,8 @@
           <input id="nq-name" placeholder="orders" />
           <label for="nq-mode">Ordering</label>
           <select id="nq-mode">
-            <option value="fifo">FIFO — oldest first</option>
-            <option value="lifo">LIFO — newest first</option>
+            <option value="fifo">FIFO (oldest first)</option>
+            <option value="lifo">LIFO (newest first)</option>
           </select>
           <div class="check">
             <input type="checkbox" id="nq-priority" />
@@ -247,7 +247,7 @@
             dedupKey: dedupKey || undefined,
           }),
         });
-        toast(result.deduplicated ? "Deduplicated — matched an existing message" : "Enqueued");
+        toast(result.deduplicated ? "Deduplicated: matched an existing message" : "Enqueued");
         await refresh();
       });
 
@@ -262,7 +262,7 @@
 
       const settle = guard(async (id, verb) => {
         await api(`/queues/${selected}/messages/${id}/${verb}`, { method: "POST" });
-        toast(verb === "ack" ? "Acked — message is done" : "Nacked — returned to the queue");
+        toast(verb === "ack" ? "Acked. Message is done" : "Nacked. Back on the queue");
         await refresh();
       });
 
@@ -276,7 +276,7 @@
         const stats = queues.find((q) => q.name === selected);
         const answer = prompt(
           "Re-deliver messages that were already processed.\n\n" +
-            "Every message has a permanent log position — the # on each row.\n" +
+            "Every message has a permanent log position, the # on each row.\n" +
             `This queue has written ${stats?.headSeq ?? 0} entries so far.\n\n` +
             "Replay from position:",
           "1",
@@ -333,7 +333,7 @@
           : "";
         return `<div class="msg">
           <div class="top">
-            <span title="log position — replay uses this">#${message.seq}</span>
+            <span title="log position, replay uses this">#${message.seq}</span>
             <span class="${priorityClass(message.priority)}">p${message.priority}</span>
             ${countdown}${attempts}${lineage}
           </div>
@@ -390,7 +390,7 @@
             <span class="badge">delayed <b>${stats.delayed}</b></span>
             <span class="badge">in flight <b>${stats.inFlight}</b></span>
             <span class="badge">dead <b>${stats.dead}</b></span>
-            <span class="badge" title="records written to disk for this queue — also the newest # position, so it's how far Replay history can reach">log entries <b>${stats.headSeq}</b></span>
+            <span class="badge" title="records written to disk for this queue. Also the newest # position, so it's how far Replay history can reach">log entries <b>${stats.headSeq}</b></span>
           </div>
           <div class="hint">Delivery order: <code>${describe}</code>. Lower priority number wins.</div>
 
@@ -441,7 +441,7 @@
 
           ${dlq.length ? `
             <div class="card" style="margin-top: 16px">
-              <h2>Dead letters — ${dlq.length}</h2>
+              <h2>Dead letters (${dlq.length})</h2>
               <div class="bucket" style="min-height: 0">${dlq.map((m) => renderMessage(m, "dead")).join("")}</div>
               <button style="margin-top: 10px" onclick="redrive()">Redrive all</button>
             </div>` : ""}
@@ -459,7 +459,7 @@
           renderSidebar();
           await renderMain();
         } catch {
-          // Server unreachable — the next poll retries on its own.
+          // Server unreachable. The next poll retries on its own.
         }
       }
 

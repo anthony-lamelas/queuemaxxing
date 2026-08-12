@@ -29,14 +29,14 @@ const POLL_SLICE_MS = 100;
 /**
  * A single queue.
  *
- * Every ordering mode the brief asks for — FIFO, LIFO, priority FIFO, priority
- * LIFO, and any of them with delay — is this one class. Mode selection happens
+ * Every ordering mode the brief asks for (FIFO, LIFO, priority FIFO, priority
+ * LIFO, and any of them with delay) is this one class. Mode selection happens
  * entirely inside `isHigherPriority`; nothing else in the file branches on it.
  *
  * State lives in three places:
- *   ready   — deliverable now, ordered by the mode comparator
- *   delayed — not yet visible, ordered by availableAt
- *   leased  — handed to a consumer, awaiting ack before the lease expires
+ *   ready:   deliverable now, ordered by the mode comparator
+ *   delayed: not yet visible, ordered by availableAt
+ *   leased:  handed to a consumer, awaiting ack before the lease expires
  *
  * Every transition between them is written to the WAL before it is considered
  * to have happened, and every transition runs inside `mutex` so concurrent
@@ -67,7 +67,7 @@ export class Queue {
    *
    * Priority is a strict tiebreak *over* arrival order: a priority queue that
    * let arrival order win would not be a priority queue. Within one priority
-   * level, `seq` (the durable log sequence number) decides — ascending for
+   * level, `seq` (the durable log sequence number) decides: ascending for
    * FIFO, descending for LIFO.
    *
    * Lower `priority` number means higher priority, matching `nice(1)`.
@@ -176,7 +176,7 @@ export class Queue {
    *
    * `dedupKey` gives producers idempotency: if the same key is sent again
    * inside the dedup window, the original message is returned instead of a
-   * duplicate being created. This is the defence against *accidental* replay —
+   * duplicate being created. This is the defence against *accidental* replay,
    * a producer that retries a request it never saw succeed.
    */
   async enqueue(payload: unknown, options: EnqueueOptions = {}): Promise<{ message: Message; deduplicated: boolean }> {
@@ -297,7 +297,7 @@ export class Queue {
    *
    * Note the `{ durable }` wrapper. `runExclusive` awaits whatever the critical
    * section returns, so handing back a bare promise would keep the lock held
-   * until the fsync completed — silently reintroducing the convoy this design
+   * until the fsync completed, silently reintroducing the convoy this design
    * exists to avoid. Returning it inside an object keeps the barrier outside
    * the lock. The benchmark is what catches a regression here.
    */
@@ -387,7 +387,7 @@ export class Queue {
   /**
    * Deliberate replay: re-deliver messages that were already processed.
    *
-   * Reads history straight from the log — acked messages are gone from memory
+   * Reads history straight from the log. Acked messages are gone from memory
    * but survive on disk until they age out of the retention window, which is
    * the whole reason retention exists.
    *
@@ -542,7 +542,7 @@ export class Queue {
     };
   }
 
-  /** Ids of every message still reachable — tells compaction what it must not drop. */
+  /** Ids of every message still reachable. Tells compaction what it must not drop. */
   liveMessageIds(): Set<string> {
     const ids = new Set<string>();
     for (const m of this.ready.snapshot()) ids.add(m.id);

@@ -24,7 +24,7 @@ describe("replay", () => {
     for (const dir of dirs) await fsp.rm(dir, { recursive: true, force: true });
   });
 
-  describe("accidental — producer retries", () => {
+  describe("accidental: producer retries", () => {
     it("collapses a repeated dedupKey into the original message", async () => {
       const queue = await openQueue(await scratch());
 
@@ -73,7 +73,7 @@ describe("replay", () => {
     });
   });
 
-  describe("deliberate — rewind and reprocess", () => {
+  describe("deliberate: rewind and reprocess", () => {
     it("re-delivers already-acked messages from a sequence number", async () => {
       const queue = await openQueue(await scratch());
       await queue.enqueue("event-1");
@@ -84,7 +84,7 @@ describe("replay", () => {
       assert.deepEqual(await drain(queue), ["event-1", "event-2", "event-3"]);
       assert.equal(queue.stats().ready, 0);
 
-      // A bug is discovered. Rewind to the beginning and run it all again —
+      // A bug is discovered. Rewind to the beginning and run it all again,
       // possible only because acked history is retained, not deleted.
       const result = await queue.replay(1);
       assert.equal(result.replayed, 3);

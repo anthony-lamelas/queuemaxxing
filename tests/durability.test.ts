@@ -67,7 +67,7 @@ describe("durability across restarts", () => {
     const after = await openQueue(dir);
     const stats = after.stats();
     assert.equal(stats.inFlight, 0, "leases do not survive a restart");
-    assert.equal(stats.ready, 1, "the message is available again — at-least-once, not at-most-once");
+    assert.equal(stats.ready, 1, "the message is available again: at-least-once, not at-most-once");
 
     const redelivered = await after.dequeue();
     assert.equal(redelivered?.payload, "mid-flight");
@@ -83,7 +83,7 @@ describe("durability across restarts", () => {
     await before.close();
 
     const after = await openQueue(dir);
-    assert.equal(after.stats().delayed, 1, "still delayed — the deadline is absolute, not relative to boot");
+    assert.equal(after.stats().delayed, 1, "still delayed: the deadline is absolute, not relative to boot");
     assert.equal(await after.dequeue(), undefined);
 
     await sleep(300);
@@ -95,7 +95,7 @@ describe("durability across restarts", () => {
   it("survives a hard restart with no clean shutdown", async () => {
     const dir = await scratch();
 
-    // Write, then abandon the queue object without closing it — the process
+    // Write, then abandon the queue object without closing it: the process
     // equivalent of `kill -9`. Every acknowledged append is already fsync'd,
     // so nothing that was confirmed to a caller can be lost.
     const before = await openQueue(dir);

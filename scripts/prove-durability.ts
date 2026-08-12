@@ -1,10 +1,10 @@
 /**
- * Proves requirement #1 — "data must be persisted, durable and protected from
- * application restarts" — the only way that really counts: by killing the
+ * Proves requirement #1, "data must be persisted, durable and protected from
+ * application restarts", the only way that really counts: by killing the
  * process without warning and checking that nothing acknowledged was lost.
  *
  * The server is started as a real child process, put under concurrent load,
- * then hard-killed with SIGKILL (no graceful shutdown, no flush, no cleanup —
+ * then hard-killed with SIGKILL (no graceful shutdown, no flush, no cleanup,
  * the equivalent of pulling the power). It is restarted against the same data
  * directory and every message the server confirmed is accounted for.
  *
@@ -51,7 +51,7 @@ async function waitForExit(child: ChildProcess): Promise<void> {
   await new Promise<void>((resolve) => child.once("exit", () => resolve()));
 }
 
-/** SIGKILL the whole process tree — npx spawns tsx as a child on Windows. */
+/** SIGKILL the whole process tree. npx spawns tsx as a child on Windows. */
 function hardKill(child: ChildProcess): void {
   if (process.platform === "win32") {
     spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
@@ -80,7 +80,7 @@ async function main() {
   /**
    * Only messages the server *confirmed* count. A request that was in flight
    * when the process died may or may not have landed, and a queue is not
-   * obliged to keep those — the durability contract covers acknowledged
+   * obliged to keep those. The durability contract covers acknowledged
    * writes, which is exactly what fsync-before-response guarantees.
    */
   const confirmed = new Set<number>();
@@ -137,7 +137,7 @@ async function main() {
 
   const lost = [...confirmed].filter((n) => !recovered.has(n));
   const duplicated = recovered.size !== new Set(recovered).size;
-  // Unconfirmed writes that landed anyway are fine — at-least-once permits it.
+  // Unconfirmed writes that landed anyway are fine. At-least-once permits it.
   const extra = [...recovered].filter((n) => !confirmed.has(n));
 
   console.log("\n--- result ---");
@@ -152,10 +152,10 @@ async function main() {
   await fsp.rm(dataDir, { recursive: true, force: true });
 
   if (lost.length > 0) {
-    console.log(`\nFAIL — ${lost.length} acknowledged message(s) did not survive\n`);
+    console.log(`\nFAIL: ${lost.length} acknowledged message(s) did not survive\n`);
     process.exit(1);
   }
-  console.log(`\nPASS — every acknowledged write survived an unclean kill\n`);
+  console.log(`\nPASS: every acknowledged write survived an unclean kill\n`);
 }
 
 main().catch((err) => {
