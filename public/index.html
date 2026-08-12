@@ -30,7 +30,7 @@
         padding: 18px 24px;
         border-bottom: 1px solid var(--border);
         display: flex;
-        align-items: baseline;
+        align-items: center;
         gap: 14px;
         flex-wrap: wrap;
       }
@@ -38,11 +38,35 @@
       header h1 span { color: var(--accent); }
       header .tag { color: var(--muted); font-size: 13px; }
       header .spacer { flex: 1; }
+      /* The only solid accent element on the page, so a first-time user's eye
+         lands on it before anything else. */
       .guidelink {
-        color: var(--accent); text-decoration: none; font-size: 13px;
-        border: 1px solid #2c6b3f; border-radius: 5px; padding: 5px 11px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--accent);
+        color: #06240f;
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: -0.1px;
+        text-decoration: none;
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        padding: 10px 18px;
+        box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.13);
+        transition: background 0.13s ease, box-shadow 0.13s ease, transform 0.13s ease;
       }
-      .guidelink:hover { background: var(--accent-dim); }
+      .guidelink svg { width: 17px; height: 17px; flex: none; }
+      .guidelink:hover,
+      .guidelink:focus-visible {
+        background: #6ee79b;
+        box-shadow: 0 0 0 6px rgba(74, 222, 128, 0.2);
+        transform: translateY(-1px);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .guidelink { transition: none; }
+        .guidelink:hover, .guidelink:focus-visible { transform: none; }
+      }
       .layout { display: grid; grid-template-columns: 290px 1fr; gap: 0; min-height: calc(100vh - 61px); }
       .sidebar { border-right: 1px solid var(--border); padding: 18px; }
       .main { padding: 18px 24px; overflow: auto; }
@@ -109,7 +133,14 @@
     <header>
       <h1>queue<span>maxxing</span></h1>
       <span class="spacer"></span>
-      <a class="guidelink" href="/guide.html">User guide &rarr;</a>
+      <a class="guidelink" href="/guide.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z" />
+          <path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20" />
+        </svg>
+        New here? Read the user guide
+      </a>
     </header>
 
     <div class="layout">
