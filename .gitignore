@@ -4,8 +4,5 @@ data/
 *.log
 *.wal
 
-# Personal interview notes — not part of the submission.
-INTERVIEW-PREP.md
-
 # Local editor/tooling config
 .claude/
