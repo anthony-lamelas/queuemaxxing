@@ -2,7 +2,8 @@ services:
   queuemaxxing:
     build: .
     ports:
-      - "4000:4000"
+      # Loopback only; put a reverse proxy with auth in front to expose it.
+      - "127.0.0.1:4000:4000"
     volumes:
       # A named volume, so `docker compose restart` (or a crash) keeps the
       # queue's data. The same durability property the tests assert.

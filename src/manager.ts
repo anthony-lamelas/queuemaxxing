@@ -89,8 +89,14 @@ export class QueueManager {
     dedupWindowMs?: number;
     visibilityTimeoutMs?: number;
   }): Promise<Queue> {
-    if (!VALID_NAME.test(input.name)) {
+    if (typeof input.name !== "string" || !VALID_NAME.test(input.name)) {
       throw new Error("name must be 1-64 chars of letters, digits, dash or underscore");
+    }
+    for (const field of ["maxAttempts", "retentionMs", "dedupWindowMs", "visibilityTimeoutMs"] as const) {
+      const value = input[field];
+      if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < 0)) {
+        throw new Error(`${field} must be a non-negative finite number`);
+      }
     }
     if (this.queues.has(input.name)) throw new QueueExistsError(input.name);
 
