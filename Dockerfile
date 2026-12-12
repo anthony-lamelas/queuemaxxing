@@ -20,6 +20,8 @@ COPY public ./public
 # The log lives on a volume, so queue data outlives the container.
 ENV DATA_DIR=/data
 ENV PORT=4000
+# Listen on all interfaces inside the container; docker-compose publishes to loopback only.
+ENV HOST=0.0.0.0
 VOLUME ["/data"]
 EXPOSE 4000
 

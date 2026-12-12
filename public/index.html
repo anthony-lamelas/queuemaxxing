@@ -323,18 +323,18 @@
         const countdown = bucket === "delayed"
           ? `<span>in ${Math.max(0, Math.round((message.availableAt - Date.now()) / 100) / 10)}s</span>`
           : "";
-        const attempts = message.attempts > 0 ? `<span>· attempt ${message.attempts + 1}</span>` : "";
-        const lineage = message.replayOf ? `<span title="replay of ${message.replayOf}">· replay</span>` : "";
+        const attempts = message.attempts > 0 ? `<span>· attempt ${escapeHtml(Number(message.attempts) + 1)}</span>` : "";
+        const lineage = message.replayOf ? `<span title="replay of ${escapeHtml(message.replayOf)}">· replay</span>` : "";
         const actions = bucket === "inFlight"
           ? `<div class="actions">
-               <button class="tiny" onclick="settle('${message.id}','ack')">ack</button>
-               <button class="tiny" onclick="settle('${message.id}','nack')">nack</button>
+               <button class="tiny" onclick="settle('${escapeHtml(message.id)}','ack')">ack</button>
+               <button class="tiny" onclick="settle('${escapeHtml(message.id)}','nack')">nack</button>
              </div>`
           : "";
         return `<div class="msg">
           <div class="top">
-            <span title="log position, replay uses this">#${message.seq}</span>
-            <span class="${priorityClass(message.priority)}">p${message.priority}</span>
+            <span title="log position, replay uses this">#${escapeHtml(message.seq)}</span>
+            <span class="${priorityClass(message.priority)}">p${escapeHtml(message.priority)}</span>
             ${countdown}${attempts}${lineage}
           </div>
           <div class="payload">${escapeHtml(payload)}</div>
@@ -358,7 +358,7 @@
           ? queues.map((q) => `
               <button class="qitem ${q.name === selected ? "active" : ""}" onclick="select('${q.name}')">
                 <div class="name">${escapeHtml(q.name)}</div>
-                <div class="meta">${q.mode}${q.priorityEnabled ? "+priority" : ""} · ${q.ready}r ${q.delayed}d ${q.inFlight}f</div>
+                <div class="meta">${escapeHtml(q.mode)}${q.priorityEnabled ? "+priority" : ""} · ${q.ready}r ${q.delayed}d ${q.inFlight}f</div>
               </button>`).join("")
           : `<div class="empty">No queues yet</div>`;
       }
@@ -385,7 +385,7 @@
         main.innerHTML = `
           <div class="badges">
             <span class="badge"><b>${escapeHtml(stats.name)}</b></span>
-            <span class="badge">${stats.mode}${stats.priorityEnabled ? " + priority" : ""}</span>
+            <span class="badge">${escapeHtml(stats.mode)}${stats.priorityEnabled ? " + priority" : ""}</span>
             <span class="badge">ready <b>${stats.ready}</b></span>
             <span class="badge">delayed <b>${stats.delayed}</b></span>
             <span class="badge">in flight <b>${stats.inFlight}</b></span>

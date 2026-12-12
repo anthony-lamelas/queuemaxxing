@@ -265,7 +265,8 @@ export class Queue {
       }
 
       const remaining = deadline - Date.now();
-      if (remaining <= 0) return undefined;
+      // `!(remaining > 0)` also exits on NaN, so a bad waitMs can never spin forever.
+      if (!(remaining > 0)) return undefined;
       await this.sleepUntilWoken(Math.min(remaining, POLL_SLICE_MS));
     }
   }
